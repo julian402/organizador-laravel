@@ -6,11 +6,12 @@ use App\Enums\EstadoTarea;
 use App\Models\Tarea;
 use App\Models\User;
 use App\Policies\TareaPolicy;
+use App\Support\Hoy;
 use Carbon\CarbonImmutable;
 use Tests\TestCase;
 
 /**
- * Pruebas unitarias UT-18 a UT-20 — modelo Tarea, TareaPolicy y enum EstadoTarea (HU-06).
+ * Pruebas unitarias UT-18 a UT-22 — modelo Tarea, TareaPolicy y enum EstadoTarea (HU-06).
  * Todo en memoria, sin BD.
  */
 class TareaTest extends TestCase
@@ -55,5 +56,36 @@ class TareaTest extends TestCase
             EstadoTarea::opciones(),
         );
         $this->assertNull(EstadoTarea::tryFrom('cancelada'));
+    }
+
+    /**
+     * UT-21 / CA-06.16: estaVencida() — tabla de decisión con sus tres condiciones:
+     * fin antes de hoy (vencida), fin igual a hoy (aún no), y completada (nunca vencida).
+     */
+    public function test_ut21_tarea_vencida(): void
+    {
+        $hoy = CarbonImmutable::parse('2026-11-28');
+        $casos = [
+            // [fecha_fin, estado, ¿vencida?]
+            ['2026-11-27', EstadoTarea::Pendiente, true],    // terminó ayer y no se hizo
+            ['2026-11-27', EstadoTarea::EnProgreso, true],
+            ['2026-11-28', EstadoTarea::Pendiente, false],   // termina hoy: todavía hay tiempo
+            ['2026-11-29', EstadoTarea::Pendiente, false],
+            ['2026-11-27', EstadoTarea::Completada, false],  // completada: no se marca como vencida
+        ];
+
+        foreach ($casos as [$fin, $estado, $esperado]) {
+            $tarea = new Tarea(['fecha_inicio' => '2026-11-01', 'fecha_fin' => $fin, 'estado' => $estado]);
+            $this->assertSame($esperado, $tarea->estaVencida($hoy), "fin {$fin}, {$estado->value}");
+        }
+    }
+
+    /** UT-22: Hoy::fecha() usa el día de Colombia, no el de UTC (a las 03:00 UTC en Bogotá aún es el día anterior) */
+    public function test_ut22_hoy_usa_la_zona_de_colombia(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-01 03:00:00', 'UTC'));
+
+        $this->assertSame('2026-11-30', Hoy::fecha()->toDateString());
+        $this->assertSame('00:00:00', Hoy::fecha()->format('H:i:s'));
     }
 }

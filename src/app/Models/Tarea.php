@@ -75,6 +75,43 @@ class Tarea extends Model
     }
 
     /**
+     * CA-06.15: busca por nombre sin distinguir mayúsculas. Los comodines % y _ que escriba el
+     * usuario se escapan para que se busquen como texto normal.
+     */
+    public function scopeBuscar(Builder $query, string $texto): Builder
+    {
+        $escapado = addcslashes($texto, '\\%_');
+
+        return $query->whereRaw('LOWER(nombre) LIKE ?', ['%'.mb_strtolower($escapado).'%']);
+    }
+
+    public function estaCompletada(): bool
+    {
+        return $this->estado === EstadoTarea::Completada;
+    }
+
+    /**
+     * CA-06.16: una tarea está vencida si su fecha de fin ya pasó y todavía no se completó.
+     * Una tarea que termina hoy NO está vencida (aún hay tiempo).
+     */
+    public function estaVencida(CarbonInterface $hoy): bool
+    {
+        return ! $this->estaCompletada()
+            && $this->fecha_fin->toDateString() < $hoy->toDateString();
+    }
+
+    /**
+     * CA-06.14: marca o desmarca la tarea como completada con un clic.
+     *   - Si estaba Completada → vuelve a Pendiente.
+     *   - Si estaba Pendiente o En progreso → pasa a Completada.
+     */
+    public function alternarCompletada(): void
+    {
+        $this->estado = $this->estaCompletada() ? EstadoTarea::Pendiente : EstadoTarea::Completada;
+        $this->save();
+    }
+
+    /**
      * CA-06.3: indica si la tarea debe aparecer en la casilla de un día del calendario
      * (el día está dentro de su rango, incluidos los extremos).
      */

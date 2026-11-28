@@ -50,6 +50,10 @@ Route::middleware(['auth', 'sin-cache'])->group(function () {
     // Los verbos en español se configuran en AppServiceProvider (Route::resourceVerbs).
     Route::resource('tareas', TareaController::class)->parameters(['tareas' => 'tarea']);
 
+    // CA-06.14: marcar o desmarcar como completada con un clic (solo PATCH + CSRF).
+    Route::patch('/tareas/{tarea}/completar', [TareaController::class, 'alternarCompletada'])
+        ->name('tareas.completar');
+
     // CA-06.7: confirmación antes de eliminar (la eliminación real es DELETE /tareas/{tarea}).
     Route::get('/tareas/{tarea}/eliminar', [TareaController::class, 'confirmarEliminacion'])
         ->name('tareas.eliminar');

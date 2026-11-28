@@ -201,7 +201,7 @@ class TareaCrudTest extends TestCase
 
         $this->actingAs($this->ana)->get(route('tareas.show', $tarea))
             ->assertOk()
-            ->assertSeeInOrder(['Preparar exposición', 'Diapositivas del Sprint 3', '20/11/2026', '25/11/2026', 'En progreso']);
+            ->assertSeeInOrder(['Preparar exposición', '20/11/2026', '25/11/2026', 'En progreso', 'Diapositivas del Sprint 3']);
     }
 
     // ---------------------------------------------------------------- Editar (CA-06.5, CA-06.6)

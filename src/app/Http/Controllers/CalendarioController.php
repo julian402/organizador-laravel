@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Support\CalendarioMensual;
-use Carbon\CarbonImmutable;
+use App\Support\Hoy;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,19 +15,11 @@ use Illuminate\View\View;
  */
 class CalendarioController extends Controller
 {
-    /**
-     * Zona horaria de los usuarios. La app guarda en UTC, pero "hoy" debe ser el día de Colombia
-     * (a las 8 p. m. en Bogotá ya es el día siguiente en UTC).
-     */
-    public const ZONA_USUARIO = 'America/Bogota';
-
     public function __invoke(Request $request): View
     {
         // ?mes=2026-11 → noviembre de 2026. Sin parámetro o con un valor inválido: el mes actual.
-        $calendario = CalendarioMensual::desdeParametro(
-            $request->query('mes'),
-            CarbonImmutable::now(self::ZONA_USUARIO),
-        );
+        // "Hoy" se toma con la hora de Colombia (ver App\Support\Hoy).
+        $calendario = CalendarioMensual::desdeParametro($request->query('mes'), Hoy::fecha());
 
         // Solo las tareas del usuario que cruzan los días visibles (incluye días de los meses vecinos).
         $tareas = $request->user()->tareas()
