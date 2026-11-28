@@ -64,9 +64,9 @@ class TareaCrudTest extends TestCase
             ->assertSee('name="fecha_inicio"', false)
             ->assertSee('name="fecha_fin"', false)
             ->assertSee('name="estado"', false)
-            ->assertSee('<option value="pendiente" selected>Pendiente</option>', false)
-            ->assertSee('<option value="en_progreso" >En progreso</option>', false)
-            ->assertSee('<option value="completada" >Completada</option>', false);
+            ->assertSee('value="pendiente" checked', false)
+            ->assertSee('value="en_progreso" >', false)   // las otras dos opciones, sin marcar
+            ->assertSee('value="completada" >', false);
     }
 
     /** CP-43 / CA-06.1: se crea una tarea con los cinco campos y queda a nombre del usuario */

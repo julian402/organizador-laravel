@@ -7,15 +7,29 @@
 @section('title', 'Calendario')
 
 @section('content')
+<div class="encabezado">
+    <div>
+        <h1>Calendario</h1>
+        <p class="muted">Cada tarea aparece en todos los días entre su fecha de inicio y su fecha de fin. Haz clic en una para ver el detalle.</p>
+    </div>
+    <div class="acciones">
+        <a class="btn" href="{{ route('tareas.create') }}"><x-icono nombre="mas" /> Nueva tarea</a>
+    </div>
+</div>
+
 <div class="card wide">
-    <div class="toolbar">
-        <h1>{{ $calendario->titulo() }}</h1>
-        <nav class="acciones" aria-label="Cambiar de mes">
-            <a class="btn secondary" href="{{ route('calendario', ['mes' => $calendario->mesAnterior()]) }}">&larr; Anterior</a>
-            <a class="btn secondary" href="{{ route('calendario') }}">Hoy</a>
-            <a class="btn secondary" href="{{ route('calendario', ['mes' => $calendario->mesSiguiente()]) }}">Siguiente &rarr;</a>
-            <a class="btn" href="{{ route('tareas.create') }}">Nueva tarea</a>
+    <div class="cal-barra">
+        <nav class="cal-nav" aria-label="Cambiar de mes">
+            <a class="btn-icono" href="{{ route('calendario', ['mes' => $calendario->mesAnterior()]) }}" title="Mes anterior" aria-label="Mes anterior"><x-icono nombre="izquierda" /></a>
+            <a class="btn-icono" href="{{ route('calendario', ['mes' => $calendario->mesSiguiente()]) }}" title="Mes siguiente" aria-label="Mes siguiente"><x-icono nombre="derecha" /></a>
+            <a class="btn secondary sm" href="{{ route('calendario') }}">Hoy</a>
         </nav>
+        <h2 class="cal-titulo">{{ $calendario->titulo() }}</h2>
+        <p class="leyenda">
+            <span class="punto pendiente"></span> Pendiente
+            <span class="punto en_progreso"></span> En progreso
+            <span class="punto completada"></span> Completada
+        </p>
     </div>
 
     <div class="calendario-scroll">
@@ -47,11 +61,5 @@
             </tbody>
         </table>
     </div>
-
-    <p class="leyenda muted">
-        <span class="badge pendiente">Pendiente</span>
-        <span class="badge en_progreso">En progreso</span>
-        <span class="badge completada">Completada</span>
-    </p>
 </div>
 @endsection

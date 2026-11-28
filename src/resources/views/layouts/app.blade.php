@@ -9,25 +9,51 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="{{ route('home') }}">{{ config('app.name') }}</a>
-        <nav class="nav">
-            @auth
-                <a href="{{ route('dashboard') }}">Mi panel</a>
-                {{-- HU-06 --}}
-                <a href="{{ route('tareas.index') }}">Mis tareas</a>
-                <a href="{{ route('calendario') }}">Calendario</a>
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn link">Cerrar sesión</button>
-                </form>
-            @else
-                <a href="{{ route('login') }}">Iniciar sesión</a>
-                <a class="btn" href="{{ route('register') }}">Crear cuenta</a>
-            @endauth
-        </nav>
+        <div class="topbar-inner">
+            <a class="brand" href="{{ auth()->check() ? route('dashboard') : route('home') }}">
+                <span class="brand-logo"><x-icono nombre="check" /></span>
+                {{ config('app.name') }}
+            </a>
+
+            <nav class="nav" aria-label="Principal">
+                @auth
+                    {{-- La sección actual se resalta (aria-current) para que el usuario sepa dónde está --}}
+                    <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+                        <x-icono nombre="panel" /> <span>Mi panel</span>
+                    </a>
+                    <a href="{{ route('tareas.index') }}" @if (request()->routeIs('tareas.*')) aria-current="page" @endif>
+                        <x-icono nombre="lista" /> <span>Mis tareas</span>
+                    </a>
+                    <a href="{{ route('calendario') }}" @if (request()->routeIs('calendario')) aria-current="page" @endif>
+                        <x-icono nombre="calendario" /> <span>Calendario</span>
+                    </a>
+
+                    <span class="usuario" title="{{ auth()->user()->email }}">
+                        <span class="avatar">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</span>
+                        <span class="usuario-nombre">{{ auth()->user()->name }}</span>
+                    </span>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn ghost sm" title="Cerrar sesión">
+                            <x-icono nombre="salir" /> <span>Cerrar sesión</span>
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Iniciar sesión</a>
+                    <a class="btn sm" href="{{ route('register') }}">Crear cuenta</a>
+                @endauth
+            </nav>
+        </div>
     </header>
 
     <main class="container">
+        {{-- Mensajes de confirmación de las páginas privadas (crear, editar, completar, eliminar) --}}
+        @auth
+            @if (session('status'))
+                <div class="alert ok" role="status"><x-icono nombre="check-circulo" /> <span>{{ session('status') }}</span></div>
+            @endif
+        @endauth
+
         @yield('content')
     </main>
 </body>
