@@ -157,4 +157,10 @@ Capturas tomadas el 28/11/2026 en la app local (http://127.0.0.1:8123) con los u
 | CA-06.11 Mensajes | `ca11_nombre_largo.png` |
 | CA-06.12 Inexistente (404) | `ca12_inexistente_404.png`, `ca12_id_texto_404.png` |
 | CA-06.13 Tarea ajena (403) | `ca13_tarea_ajena_403.png`, `ca13_listado_beto.png` |
-| Pruebas y cobertura | `cov01_resultado_pruebas.png`, `cov02_reporte_html.png`, `cov03_tarea_policy.png`, `cov04_regla_fechas.png` |
+| CA-06.14 Completar con un clic | `ca14_antes.png`, `ca14_completada.png`, `ca14_reabierta.png` |
+| CA-06.15 Filtros y búsqueda | `ca15_filtro_completadas.png`, `ca15_busqueda.png`, `ca15_sin_resultados.png` |
+| CA-06.16 Vencidas | `ca16_vencida_listado.png`, `ca16_vencida_detalle.png` |
+| CA-06.17 Panel | `ca17_panel.png`, `ca17_panel_movil.png` |
+| Pruebas y cobertura | `cov01_resultado_pruebas.png`, `cov02_reporte_html.png`, `cov03_tarea_policy.png`, `cov04_regla_fechas.png`, `cov05_modelo_tarea.png`, `cov06_controlador_tareas.png` |
+
+Las capturas se volvieron a tomar tras el rediseño de UX/UI (130 pruebas, ramas 98,95 %).
