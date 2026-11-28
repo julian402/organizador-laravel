@@ -6,6 +6,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,6 +25,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // HU-06: URLs en español para el CRUD de tareas (/tareas/crear, /tareas/{id}/editar).
+        Route::resourceVerbs(['create' => 'crear', 'edit' => 'editar']);
+
+        // CA-06.12: {tarea} solo acepta números (hasta 18 dígitos, cabe en BIGINT). Así /tareas/abc
+        // o un número gigante responden 404 en vez de un error 500 de PostgreSQL.
+        Route::pattern('tarea', '[0-9]{1,18}');
+
         // Evita probar muchos correos distintos desde la misma IP.
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)
             ->by($request->ip())

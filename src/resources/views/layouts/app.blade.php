@@ -12,6 +12,9 @@
         <nav class="nav">
             @auth
                 <a href="{{ route('dashboard') }}">Mi panel</a>
+                {{-- HU-06 --}}
+                <a href="{{ route('tareas.index') }}">Mis tareas</a>
+                <a href="{{ route('calendario') }}">Calendario</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="btn link">Cerrar sesión</button>

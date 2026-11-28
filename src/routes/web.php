@@ -4,7 +4,9 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\CalendarioController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TareaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'))->name('home');
@@ -43,4 +45,15 @@ Route::middleware(['auth', 'sin-cache'])->group(function () {
 
     // HU-04 (solo POST con token CSRF: un enlace externo no puede cerrar la sesión del usuario)
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
+    // HU-06: CRUD de tareas → /tareas, /tareas/crear, /tareas/{tarea}, /tareas/{tarea}/editar.
+    // Los verbos en español se configuran en AppServiceProvider (Route::resourceVerbs).
+    Route::resource('tareas', TareaController::class)->parameters(['tareas' => 'tarea']);
+
+    // CA-06.7: confirmación antes de eliminar (la eliminación real es DELETE /tareas/{tarea}).
+    Route::get('/tareas/{tarea}/eliminar', [TareaController::class, 'confirmarEliminacion'])
+        ->name('tareas.eliminar');
+
+    // HU-06: calendario mensual (?mes=AAAA-MM).
+    Route::get('/calendario', CalendarioController::class)->name('calendario');
 });

@@ -94,3 +94,89 @@ input.is-invalid { border-color: var(--error); }
 
 .muted { color: var(--muted); }
 .center { text-align: center; }
+
+/* ===== Sprint 3 · HU-06: tareas y calendario ===== */
+:root {
+    --pendiente: #92400e;     --pendiente-bg: #fef3c7;
+    --en-progreso: #1e40af;   --en-progreso-bg: #dbeafe;
+    --completada: #166534;    --completada-bg: #dcfce7;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.toolbar h1 { margin: 0; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
+.btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+.btn.secondary:hover { background: var(--bg); }
+.btn.danger { background: var(--error); }
+.btn.danger:hover { background: #991b1b; }
+
+/* Formulario */
+.card.form-tarea { max-width: 600px; }
+.fila-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input[type=date], select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+}
+textarea { resize: vertical; }
+select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+select.is-invalid, textarea.is-invalid { border-color: var(--error); }
+
+/* Estados */
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.badge.pendiente, .evento.pendiente { background: var(--pendiente-bg); color: var(--pendiente); }
+.badge.en_progreso, .evento.en_progreso { background: var(--en-progreso-bg); color: var(--en-progreso); }
+.badge.completada, .evento.completada { background: var(--completada-bg); color: var(--completada); }
+
+/* Listado */
+.tabla-scroll, .calendario-scroll { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th, .tabla td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.tabla th { font-size: .85rem; color: var(--muted); }
+.acciones-fila { display: flex; gap: 12px; justify-content: flex-end; }
+a.peligro { color: var(--error); }
+.paginacion { display: flex; gap: 16px; justify-content: center; margin-top: 16px; }
+
+/* Detalle */
+.detalle { display: grid; grid-template-columns: 160px 1fr; gap: 8px 16px; }
+.detalle dt { font-weight: 600; color: var(--muted); }
+.detalle dd { margin: 0; }
+
+/* Calendario */
+.calendario { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; }
+.calendario th { padding: 8px; font-size: .85rem; color: var(--muted); }
+.calendario td.dia { height: 96px; vertical-align: top; border: 1px solid var(--border); padding: 4px; }
+.calendario td.fuera-del-mes { background: var(--bg); color: var(--muted); }
+.calendario td.hoy .numero { background: var(--primary); color: #fff; border-radius: 999px; padding: 0 7px; }
+.numero { display: inline-block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+.evento {
+    display: block;
+    margin-bottom: 3px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: .78rem;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.leyenda { display: flex; gap: 8px; margin-top: 12px; }
+
+/* Panel */
+.resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.resumen-item { border-radius: 10px; padding: 14px; display: flex; flex-direction: column; }
+.resumen-item.pendiente { background: var(--pendiente-bg); color: var(--pendiente); }
+.resumen-item.en_progreso { background: var(--en-progreso-bg); color: var(--en-progreso); }
+.resumen-item.completada { background: var(--completada-bg); color: var(--completada); }
+.resumen-total { font-size: 1.8rem; font-weight: 700; }
+
+@media (max-width: 600px) {
+    .fila-campos, .resumen { grid-template-columns: 1fr; }
+    .detalle { grid-template-columns: 1fr; }
+}
