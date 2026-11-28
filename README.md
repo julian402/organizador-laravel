@@ -13,6 +13,7 @@ Aplicación web para organizar tareas y actividades. Laravel 12 (MVC) + PostgreS
 | 2 | HU-03 Recuperar contraseña | Enlace por correo de un solo uso que expira a los 30 min; la nueva contraseña debe ser distinta de la actual; mensaje genérico exista o no el correo |
 | 2 | HU-04 Cerrar sesión | Invalida la sesión en el servidor; sin acceso con el botón Atrás (`Cache-Control: no-store`) |
 | 2 | HU-05 Límite de intentos | 5 fallos por correo + IP en 15 min bloquean el login 15 min |
+| 3 | HU-06 Tareas y calendario | CRUD de tareas (nombre, descripción, fechas, estado Pendiente / En progreso / Completada), confirmación antes de eliminar, calendario mensual con las tareas en su rango de fechas; cada usuario solo ve y gestiona sus tareas |
 
 Seguridad transversal: CSRF, cabeceras (CSP, X-Frame-Options, HSTS en HTTPS), límites por IP en login/registro/recuperación, cookies `httponly` (y `secure` en producción).
 
@@ -22,23 +23,27 @@ Seguridad transversal: CSRF, cabeceras (CSP, X-Frame-Options, HSTS en HTTPS), l�
 ```
 Organizador/
 ├── src/                 Aplicación Laravel (MVC)
-│   ├── app/Models/                  Modelo User
-│   ├── app/Http/Controllers/        Register, Login, ForgotPassword, ResetPassword, Dashboard
-│   ├── app/Http/Requests/Auth/      Validaciones (Register, Login, ForgotPassword, ResetPassword)
+│   ├── app/Models/                  Modelos User y Tarea (enum de estados en app/Enums/)
+│   ├── app/Http/Controllers/        Register, Login, ForgotPassword, ResetPassword, Dashboard, Tarea, Calendario
+│   ├── app/Policies/                TareaPolicy (solo el dueño gestiona su tarea)
+│   ├── app/Rules/                   DistintaDeLaActual, FechaFinNoAnteriorAlInicio
+│   ├── app/Support/                 CalendarioMensual (cuadrícula del mes)
+│   ├── app/Http/Requests/           Validaciones (Auth/* y TareaRequest)
 │   ├── app/Http/Middleware/         SecurityHeaders, SinCache
 │   ├── app/Notifications/           RestablecerContrasena (correo de recuperación)
 │   ├── resources/views/             Vistas Blade
 │   ├── database/migrations/         Esquema de BD
 │   ├── routes/web.php               Rutas
-│   ├── tests/Feature/               Pruebas funcionales CP-01 a CP-42
-│   ├── tests/Unit/                  Pruebas unitarias UT-01 a UT-10
+│   ├── tests/Feature/               Pruebas funcionales CP-01 a CP-71
+│   ├── tests/Unit/                  Pruebas unitarias UT-01 a UT-20
 │   ├── Dockerfile                   Contenedor de la app (PHP 8.3 + Apache)
 │   └── docker/entrypoint.sh         Arranque del contenedor
 ├── docs/
 │   ├── 01-arquitectura.md           MVC, rutas, arquitectura AWS
 │   ├── 02-modelo-bd.md              Modelo E-R y diccionario de datos
 │   ├── 03-diseno-funcional.md       Diagramas de clases y de secuencia
-│   └── 04-pruebas-y-trazabilidad.md Casos de prueba y matriz de trazabilidad
+│   ├── 04-pruebas-y-trazabilidad.md Casos de prueba y matriz de trazabilidad
+│   └── 05-caja-blanca-y-cobertura.md Caja blanca, mediciones de cobertura y reflexión (Sprint 3)
 └── infra/aws/           Scripts y guía de despliegue en AWS (Ubuntu 26.04)
 ```
 
@@ -88,7 +93,17 @@ cd Organizador\src
 C:\xampp\php\php.exe artisan test
 ```
 
-Usan la BD `organizador_test` y no tocan los datos de la app. Resultado actual: **73 pruebas aprobadas**: 60 funcionales (Sprint 1: CP-01 a CP-14, Sprint 2: CP-15 a CP-42) y 13 unitarias (UT-01 a UT-10 del Sprint 2). Solo unitarias: `artisan test --testsuite Unit`. Detalle y matriz de trazabilidad en [`docs/04-pruebas-y-trazabilidad.md`](docs/04-pruebas-y-trazabilidad.md).
+Usan la BD `organizador_test` y no tocan los datos de la app. Resultado actual: **115 pruebas aprobadas**: 92 funcionales (Sprint 1: CP-01 a CP-14, Sprint 2: CP-15 a CP-42, Sprint 3: CP-43 a CP-71 y CP-S8 a CP-S10) y 23 unitarias (UT-01 a UT-20). Solo unitarias: `artisan test --testsuite Unit`. Detalle y matriz de trazabilidad en [`docs/04-pruebas-y-trazabilidad.md`](docs/04-pruebas-y-trazabilidad.md).
+
+Cobertura de código (requiere Xdebug con `xdebug.mode=coverage`):
+
+```bash
+php artisan test --coverage                 # resumen por clase (líneas: 100 %)
+php artisan test --coverage-html coverage   # reporte HTML en src/coverage/index.html (no se sube al repo)
+php vendor/bin/phpunit --path-coverage --coverage-text --only-summary-for-coverage-text   # ramas: 98,77 %
+```
+
+Análisis de caja blanca y evolución de la cobertura en [`docs/05-caja-blanca-y-cobertura.md`](docs/05-caja-blanca-y-cobertura.md).
 
 ## Contenedor de la aplicación (Docker)
 

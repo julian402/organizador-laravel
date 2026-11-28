@@ -98,6 +98,83 @@ classDiagram
     User ..> RestablecerContrasena : envía
     DashboardController ..> User : muestra
     SinCache ..> DashboardController : protege
+
+    %% ---- Sprint 3 · HU-06 ----
+    class TareaController {
+        +POR_PAGINA = 10
+        +index(Request) View
+        +create() View
+        +store(TareaRequest) RedirectResponse
+        +show(Tarea) View
+        +edit(Tarea) View
+        +update(TareaRequest, Tarea) RedirectResponse
+        +confirmarEliminacion(Tarea) View
+        +destroy(Tarea) RedirectResponse
+    }
+    class CalendarioController {
+        +ZONA_USUARIO = America/Bogota
+        +__invoke(Request) View
+    }
+    class TareaRequest {
+        +MAX_NOMBRE = 120
+        +MAX_DESCRIPCION = 2000
+        +rules() array
+        +messages() array
+    }
+    class FechaFinNoAnteriorAlInicio {
+        <<ValidationRule>>
+        +MENSAJE
+        +validate(attribute, value, fail) void
+        -aFecha(valor) CarbonImmutable|null
+    }
+    class TareaPolicy {
+        +view(User, Tarea) bool
+        +update(User, Tarea) bool
+        +delete(User, Tarea) bool
+        -esDueno(User, Tarea) bool
+    }
+    class CalendarioMensual {
+        +desdeParametro(mes, hoy)$ CalendarioMensual
+        +inicioCuadricula() CarbonImmutable
+        +finCuadricula() CarbonImmutable
+        +titulo() string
+        +mesAnterior() string
+        +mesSiguiente() string
+        +semanas(Collection) array
+    }
+    class Tarea {
+        +int id
+        +int user_id
+        +string nombre
+        +string descripcion
+        +date fecha_inicio
+        +date fecha_fin
+        +EstadoTarea estado
+        +user() BelongsTo
+        +scopeQueCruzaElRango(desde, hasta) Builder
+        +ocurreEl(dia) bool
+    }
+    class EstadoTarea {
+        <<enum>>
+        Pendiente
+        EnProgreso
+        Completada
+        +etiqueta() string
+        +opciones()$ array
+    }
+
+    Controller <|-- TareaController
+    Controller <|-- CalendarioController
+    FormRequest <|-- TareaRequest
+    TareaRequest ..> FechaFinNoAnteriorAlInicio : usa
+    TareaController ..> TareaRequest : usa
+    TareaController ..> TareaPolicy : autoriza (Gate)
+    TareaController ..> Tarea : CRUD
+    CalendarioController ..> CalendarioMensual : arma la cuadrícula
+    CalendarioController ..> Tarea : consulta
+    CalendarioMensual ..> Tarea : ocurreEl()
+    User "1" --> "*" Tarea : tareas()
+    Tarea --> EstadoTarea
 ```
 
 ## Secuencia HU-01 — Registro
@@ -263,4 +340,72 @@ sequenceDiagram
         end
     end
     Note over RL: Pasados 15 min la clave de bloqueo expira y se puede volver a intentar (CA-05.4)
+```
+
+## Secuencia HU-06 — Crear tarea y verla en el calendario (Sprint 3)
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario autenticado
+    participant N as Navegador
+    participant R as Rutas (auth, sin-cache)
+    participant F as TareaRequest
+    participant FR as FechaFinNoAnteriorAlInicio
+    participant C as TareaController
+    participant DB as PostgreSQL
+    participant CC as CalendarioController
+    participant CM as CalendarioMensual
+
+    U->>N: Abre /tareas/crear
+    N->>R: GET /tareas/crear
+    R->>C: create()
+    C-->>N: Formulario (estado Pendiente por defecto)
+    U->>N: Nombre, descripción, fechas y estado
+    N->>R: POST /tareas (+ token CSRF)
+    R->>F: Valida obligatorios, formato de fechas y estado (CA-06.2, CA-06.10)
+    F->>FR: ¿fecha_fin >= fecha_inicio?
+    alt Rama falsa: fin anterior al inicio
+        FR-->>N: Redirige atrás con "La fecha de fin no puede ser anterior..." (CA-06.11)
+    else Rama verdadera
+        F->>C: store()
+        C->>DB: INSERT tarea con user_id de la sesión
+        C-->>N: Redirige al detalle con mensaje (CA-06.1)
+    end
+
+    U->>N: Abre /calendario?mes=2026-11
+    N->>R: GET /calendario
+    R->>CC: __invoke()
+    CC->>CM: desdeParametro(mes, hoy en Bogotá)
+    alt mes inválido o ausente
+        CM-->>CC: mes actual
+    end
+    CC->>DB: tareas del usuario que cruzan la cuadrícula
+    CC->>CM: semanas(tareas)
+    CM-->>CC: semanas → días → tareas (ocurreEl)
+    CC-->>N: Calendario con la tarea en cada día de su rango (CA-06.3)
+```
+
+## Secuencia HU-06 — Acceso a una tarea (autorización)
+
+```mermaid
+sequenceDiagram
+    actor U as Usuario
+    participant R as Rutas
+    participant C as TareaController
+    participant P as TareaPolicy
+
+    U->>R: GET /tareas/{id}
+    alt Sin sesión
+        R-->>U: 302 → /login (CA-06.9)
+    else {id} no numérico o inexistente
+        R-->>U: 404 (CA-06.12)
+    else Tarea encontrada
+        R->>C: show(tarea)
+        C->>P: view(user, tarea) → esDueno()
+        alt Rama falsa: es de otro usuario
+            P-->>U: 403 Prohibido (CA-06.13)
+        else Rama verdadera: es el dueño
+            C-->>U: 200 con los datos (CA-06.4)
+        end
+    end
 ```
