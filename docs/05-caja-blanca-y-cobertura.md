@@ -136,10 +136,23 @@ Clases nuevas del Sprint 3 al final: `TareaController`, `CalendarioController`, 
 | Dónde hay código que ninguna prueba ejercita (así se encontraron `create()` y el enlace sin correo) | Que se hayan cubierto todos los riesgos (p. ej. el uso real en el navegador) |
 | Qué módulos necesitan nuevos escenarios | Que una prueba sin aserciones sea útil |
 
-## Evidencias que debe adjuntar el equipo
+## Evidencias
 
-- [ ] Captura de `php artisan test` (115 aprobadas).
-- [ ] Captura de `php artisan test --coverage` (resumen por clase).
-- [ ] Captura de `coverage/index.html` y de `coverage/Policies/TareaPolicy.php.html` (líneas en verde).
-- [ ] Captura de `php vendor/bin/phpunit --path-coverage --coverage-text --only-summary-for-coverage-text` (ramas).
-- [ ] Capturas de la app: listado, formulario con errores, detalle, confirmación de eliminar y calendario.
+Capturas tomadas el 28/11/2026 en la app local (http://127.0.0.1:8123) con los usuarios de prueba `laura@organizador.test` y `beto@organizador.test`, en [`evidencias/sprint3/`](evidencias/sprint3/). También están en la hoja **Ex form Testing Sprint 3** del Excel del curso.
+
+| Criterio | Capturas |
+|---|---|
+| CA-06.1 Crear | `ca01_formulario_lleno.png`, `ca01_tarea_creada.png` |
+| CA-06.2 Validaciones | `ca02_obligatorios.png`, `ca02_fechas_invertidas.png` |
+| CA-06.3 Listado y calendario | `ca03_listado.png`, `ca03_calendario.png` |
+| CA-06.4 Detalle | `ca04_detalle.png` |
+| CA-06.5 Editar | `ca05_editar.png`, `ca05_cambios_guardados.png` |
+| CA-06.6 Cambios reflejados | `ca06_listado_actualizado.png`, `ca06_calendario_actualizado.png` |
+| CA-06.7 Confirmación | `ca07_confirmacion.png` |
+| CA-06.8 Eliminada | `ca08_eliminada_listado.png`, `ca08_eliminada_calendario.png` |
+| CA-06.9 Visitante | `ca09_visitante_redirigido_login.png` |
+| CA-06.10 Estado inválido | `ca10_estado_invalido.png` |
+| CA-06.11 Mensajes | `ca11_nombre_largo.png` |
+| CA-06.12 Inexistente (404) | `ca12_inexistente_404.png`, `ca12_id_texto_404.png` |
+| CA-06.13 Tarea ajena (403) | `ca13_tarea_ajena_403.png`, `ca13_listado_beto.png` |
+| Pruebas y cobertura | `cov01_resultado_pruebas.png`, `cov02_reporte_html.png`, `cov03_tarea_policy.png`, `cov04_regla_fechas.png` |
