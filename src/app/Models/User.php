@@ -6,6 +6,7 @@ namespace App\Models;
 use App\Notifications\RestablecerContrasena;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -46,6 +47,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * HU-06: tareas del usuario. Todas las consultas de tareas parten de aquí, así cada usuario
+     * solo ve las suyas.
+     */
+    public function tareas(): HasMany
+    {
+        return $this->hasMany(Tarea::class);
     }
 
     /**
