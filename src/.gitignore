@@ -26,3 +26,6 @@ yarn-error.log
 # PHP CS Fixer configuration
 /.php-cs-fixer.cache
 /.php-cs-fixer.php
+
+# Reporte HTML de cobertura (php artisan test --coverage-html coverage): artefacto generado
+/coverage

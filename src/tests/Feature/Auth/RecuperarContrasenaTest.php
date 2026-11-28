@@ -264,6 +264,43 @@ class RecuperarContrasenaTest extends TestCase
         $this->assertNotSame('token-viejo', $this->ana->fresh()->remember_token);
     }
 
+    /**
+     * CP-S9 / seguridad (Sprint 3, caja blanca): con sesiones en BD (como en producción), restablecer
+     * la contraseña cierra las sesiones abiertas de esa cuenta y no las de otros usuarios.
+     * Cubre la rama `session.driver === 'database'` de ResetPasswordController::store(), que el
+     * reporte de cobertura mostraba sin ejecutar (línea 61).
+     */
+    public function test_restablecer_cierra_las_sesiones_abiertas_de_la_cuenta(): void
+    {
+        config(['session.driver' => 'database']);
+        $beto = User::factory()->create();
+        DB::table('sessions')->insert([
+            ['id' => 'sesion-de-ana', 'user_id' => $this->ana->id, 'payload' => '', 'last_activity' => time()],
+            ['id' => 'sesion-de-beto', 'user_id' => $beto->id, 'payload' => '', 'last_activity' => time()],
+        ]);
+
+        $this->restablecer($this->solicitarToken())->assertRedirect('/login');
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'sesion-de-ana']);
+        $this->assertDatabaseHas('sessions', ['id' => 'sesion-de-beto']);
+    }
+
+    /**
+     * CP-S10 / CA-03.3 (Sprint 3, caja blanca): un enlace sin ?email= (p. ej. cortado al copiarlo)
+     * avisa que no es válido y no muestra el formulario.
+     * Cubre la rama `$email === ''` de ResetPasswordController::create(): con 100 % de líneas,
+     * la cobertura de ramas (--path-coverage) mostró que ese camino nunca se había probado.
+     */
+    public function test_enlace_sin_correo_se_informa_como_invalido(): void
+    {
+        $token = $this->solicitarToken();
+
+        $this->get('/restablecer/'.$token)
+            ->assertOk()
+            ->assertSee(ResetPasswordController::MENSAJE_ENLACE_INVALIDO)
+            ->assertDontSee('name="password"', false);
+    }
+
     /** Un usuario con sesión iniciada no usa el flujo de recuperación */
     public function test_usuario_autenticado_no_accede_a_recuperar(): void
     {

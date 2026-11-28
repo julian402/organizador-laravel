@@ -76,4 +76,19 @@ class SeguridadTest extends TestCase
             ->assertHeader('Content-Security-Policy')
             ->assertHeaderMissing('X-Powered-By');
     }
+
+    /**
+     * CP-S8 (Sprint 3, caja blanca): HSTS solo se envía cuando la petición llega por HTTPS.
+     * Cubre las dos ramas de `if ($request->isSecure())` en SecurityHeaders; antes solo se
+     * probaba la rama falsa (HTTP) y la línea 38 aparecía sin cubrir en el reporte.
+     */
+    public function test_hsts_solo_por_https(): void
+    {
+        // Rama falsa: HTTP → sin HSTS (el navegador no debe "fijar" HTTPS desde una respuesta insegura).
+        $this->get('http://localhost/login')->assertHeaderMissing('Strict-Transport-Security');
+
+        // Rama verdadera: HTTPS → HSTS de un año para el dominio y sus subdominios.
+        $this->get('https://localhost/login')
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
 }
