@@ -16,7 +16,7 @@ Plan base: **TP-S01** — pruebas funcionales de caja negra (positivas, negativa
 ## Casos de prueba
 
 Ejecución manual: seguir los pasos en el navegador y tomar captura como evidencia.
-Ejecución automática: `C:\xampp\php\php.exe artisan test` desde `src/` (115 pruebas: 92 funcionales + 23 unitarias). Solo una historia: `artisan test --filter RecuperarContrasenaTest` (o `LogoutTest`, `LimiteIntentosTest`). Solo unitarias: `artisan test --testsuite Unit`.
+Ejecución automática: `C:\xampp\php\php.exe artisan test` desde `src/` (130 pruebas: 105 funcionales + 25 unitarias). Solo una historia: `artisan test --filter RecuperarContrasenaTest` (o `LogoutTest`, `LimiteIntentosTest`). Solo unitarias: `artisan test --testsuite Unit`.
 
 ### HU-01 — Registro (`/registro`)
 
@@ -164,6 +164,10 @@ Para comprobar que las pruebas detectan errores reales, se alteró el código a 
 | CA-06.11 | Los mensajes de validación explican qué dato debe corregirse |
 | CA-06.12 | Las operaciones sobre una tarea inexistente producen una respuesta controlada (404) |
 | CA-06.13 | Un usuario no puede ver, editar ni eliminar tareas de otro usuario (403) *(agregado por seguridad)* |
+| CA-06.14 | Desde Mis tareas (o el detalle) se marca o desmarca una tarea como completada con un clic, sin abrir el formulario *(mejora de usabilidad)* |
+| CA-06.15 | El listado se puede filtrar por estado (con contadores) y buscar por nombre *(mejora de usabilidad)* |
+| CA-06.16 | Una tarea sin completar cuya fecha de fin ya pasó se señala como **Vencida** *(mejora de usabilidad)* |
+| CA-06.17 | Mi panel muestra el resumen por estado, el porcentaje de avance, el aviso de vencidas y las próximas tareas *(mejora de usabilidad)* |
 
 Precondición de los casos: usuario `ana@test.local` / `Abcd1234` con sesión iniciada (salvo CP-57). Para CP-61 y CP-63 se necesita un segundo usuario (`beto@test.local`).
 
@@ -211,6 +215,26 @@ Precondición de los casos: usuario `ana@test.local` / `Abcd1234` con sesión in
 | CP-69 | — | Positivo | Diciembre 2026 | Clic en Siguiente / Anterior | Enero 2027 / Noviembre 2026 | `test_cp69_navegacion_entre_meses` | | |
 | CP-70 | — | Valor límite (zona horaria) | 30/11/2026 a las 10 p. m. en Colombia (ya es 1/12 en UTC) | Abrir el calendario | Muestra noviembre y resalta el 30 como hoy | `test_cp70_hoy_se_calcula_con_la_hora_de_colombia` | | |
 
+### Completar con un clic, filtros, vencidas y panel — `tests/Feature/Tareas/TareaCompletarYFiltrosTest.php`
+
+"Hoy" se fija en el 28/11/2026 (mediodía en Colombia) para que el resultado no dependa del día de ejecución.
+
+| ID | CA | Tipo | Datos de entrada | Pasos | Resultado esperado | Prueba automática | Resultado real | Estado |
+|---|---|---|---|---|---|---|---|---|
+| CP-72 | CA-06.14 | Positivo | Tarea `Leer guía` Pendiente | Clic en el círculo desde Mis tareas → Pendiente | Pasa a Completada, vuelve a la misma página filtrada y muestra «¡Bien! Marcaste «Leer guía» como completada.» | `test_cp72_marcar_como_completada` | | |
+| CP-73 | CA-06.14 | Positivo | Una tarea Completada y una En progreso | Clic en el círculo de cada una | La completada vuelve a Pendiente; la de En progreso pasa a Completada | `test_cp73_desmarcar_y_en_progreso` | | |
+| CP-74 | CA-06.13, CA-06.14 | Seguridad (caja blanca) | Tarea de Beto; sesión de Ana | PATCH /tareas/{id de Beto}/completar | **403**; la tarea no cambia | `test_cp74_no_completa_tarea_ajena` | | |
+| CP-75 | CA-06.9, CA-06.14 | Seguridad | Sin sesión / con GET | PATCH sin sesión; GET a la URL de completar | Redirige a /login; GET → 405. El estado no cambia | `test_cp75_visitante_y_get_no_completan` | | |
+| CP-76 | CA-06.14 | Positivo | Tarea `Estudiar` Completada | Abrir Mis tareas | Cada tarea tiene su botón (PATCH + CSRF) y la completada aparece tachada | `test_cp76_listado_muestra_boton_de_completar` | | |
+| CP-77 | CA-06.15 | Positivo | 1 pendiente y 2 completadas de Ana; 1 de Beto | Pestaña Completada | Solo las 2 completadas de Ana; contadores Todas 3, Pendiente 1, En progreso 0, Completada 2 | `test_cp77_filtrar_por_estado` | | |
+| CP-78 | CA-06.15 | Positivo | `Informe de TESTING`, `Informe final` (completada), `Comprar café` | Buscar `  informe ` y luego `informe` + Pendiente | Sin distinguir mayúsculas ni espacios; combinado con el filtro solo queda la pendiente | `test_cp78_buscar_por_nombre` | | |
+| CP-79 | CA-06.15 | Negativo (caja blanca) | `Subir nota al 100%` y `Repasar` | Buscar `%` y `_` | `%` encuentra solo la del 100 %; `_` no encuentra nada (los comodines se escapan) | `test_cp79_busqueda_escapa_comodines` | | |
+| CP-80 | CA-06.15 | Negativo | `?estado=cancelada`, `?estado[]=…&q[]=…` | Escribir en la barra | Sin error 500: se muestran todas | `test_cp80_parametros_invalidos_se_ignoran` | | |
+| CP-81 | CA-06.15 | Positivo | Sin tareas / filtro sin resultados | Abrir Mis tareas | «Aún no tienes tareas» con botón para crear / «No hay tareas con ese filtro» | `test_cp81_estados_vacios` | | |
+| CP-82 | CA-06.16 | Valor límite | Fin 27/11 (ayer) y fin 28/11 (hoy) | Abrir Mis tareas y el detalle; luego completar la vencida | Solo la de ayer dice **Vencida**; al completarla deja de estarlo | `test_cp82_tareas_vencidas` | | |
+| CP-83 | CA-06.17 | Positivo | 4 tareas: 1 vencida, 1 próxima pendiente, 2 completadas | Abrir Mi panel | 50 %, «2 de 4 tareas completadas», «1 tarea vencida», la próxima en la lista y las completadas no; las tarjetas enlazan al filtro | `test_cp83_panel_con_resumen` | | |
+| CP-84 | CA-06.17 | Valor límite | Usuario sin tareas | Abrir Mi panel | Sin división entre cero: mensaje de avance vacío y sin aviso de vencidas | `test_cp84_panel_sin_tareas` | | |
+
 ### Pruebas agregadas por el análisis de cobertura (Sprint 3)
 
 Ramas de los Sprints 1 y 2 que el reporte de cobertura mostró sin ejecutar. Detalle en [`05-caja-blanca-y-cobertura.md`](05-caja-blanca-y-cobertura.md).
@@ -235,6 +259,8 @@ Ramas de los Sprints 1 y 2 que el reporte de cobertura mostró sin ejecutar. Det
 | UT-18 | HU-06 / CA-06.3 | `Tarea::ocurreEl()` | Tarea 10–12/11; días 9 a 13 | 9 y 13: no; 10, 11 y 12: sí (extremos incluidos) | Igual al esperado | Aprobada |
 | UT-19 | HU-06 / CA-06.13 | `TareaPolicy::view/update/delete()` | Dueño id 1, otro usuario id 2, tarea de user_id 1 | Dueño: true. Otro: false | Igual al esperado | Aprobada |
 | UT-20 | HU-06 / CA-06.10 | `EstadoTarea::opciones()` / `tryFrom()` | — / `cancelada` | Exactamente pendiente, en_progreso, completada con su etiqueta; `cancelada` → null | Igual al esperado | Aprobada |
+| UT-21 | HU-06 / CA-06.16 | `Tarea::estaVencida()` | Hoy 28/11; fin 27/11, 28/11 y 29/11; estados Pendiente, En progreso, Completada | Vencida solo si el fin es anterior a hoy y no está completada | Igual al esperado | Aprobada |
+| UT-22 | HU-06 | `Hoy::fecha()` | 01/12/2026 03:00 UTC | 30/11/2026 a las 00:00 (día de Colombia) | Igual al esperado | Aprobada |
 
 ### Verificación de las pruebas del Sprint 3
 
@@ -299,9 +325,13 @@ Para comprobar que las pruebas detectan errores reales, se alteró el código a 
 | HU-06 | CA-06.11 Mensajes claros | `TareaRequest::messages()` / `attributes()` | CP-45, CP-48, CP-49, CP-50 |
 | HU-06 | CA-06.12 Tarea inexistente → 404 | route model binding + `Route::pattern('tarea', '[0-9]{1,18}')` | CP-58 |
 | HU-06 | CA-06.13 Solo tareas propias (403) *(seguridad)* | `TareaPolicy` + `Gate::authorize()`; consultas desde `$user->tareas()`; `user_id` fuera de `$fillable` | CP-59, CP-61, CP-62, CP-63, UT-19 |
+| HU-06 | CA-06.14 Completar con un clic | `TareaController::alternarCompletada()` + `Tarea::alternarCompletada()`, ruta `PATCH tareas.completar`, `tareas/_item.blade.php` | CP-72, CP-73, CP-74, CP-75, CP-76 |
+| HU-06 | CA-06.15 Filtrar y buscar | `TareaController::index()` (`EstadoTarea::tryFrom`, `scopeBuscar` con comodines escapados, `withQueryString`) | CP-77, CP-78, CP-79, CP-80, CP-81 |
+| HU-06 | CA-06.16 Tareas vencidas | `Tarea::estaVencida()` + `App\Support\Hoy` (día de Colombia) | CP-82, UT-21, UT-22 |
+| HU-06 | CA-06.17 Panel de resumen | `DashboardController` (conteo por estado, avance, próximas, vencidas) | CP-83, CP-84 |
 
-**Cobertura de criterios:** Sprint 1: 13 / 13. Sprint 2: 17 / 17. Sprint 3: 13 / 13. Total: **43 / 43 criterios con al menos un caso (100 %)**.
+**Cobertura de criterios:** Sprint 1: 13 / 13. Sprint 2: 17 / 17. Sprint 3: 17 / 17. Total: **47 / 47 criterios con al menos un caso (100 %)**.
 
-**Pruebas automáticas:** 115 pruebas, 115 aprobadas (`php artisan test`): 92 funcionales (`tests/Feature`) y 23 unitarias (`tests/Unit`).
+**Pruebas automáticas:** 130 pruebas, 130 aprobadas (`php artisan test`): 105 funcionales (`tests/Feature`) y 25 unitarias (`tests/Unit`).
 
-**Cobertura de código (Sprint 3):** líneas 100 % (363/363), métodos 98,9 % (88/89), ramas 98,8 % (160/162). Ver [`05-caja-blanca-y-cobertura.md`](05-caja-blanca-y-cobertura.md).
+**Cobertura de código (Sprint 3):** líneas 100 % (417/417), métodos 99,0 % (96/97), ramas 98,9 % (188/190). Ver [`05-caja-blanca-y-cobertura.md`](05-caja-blanca-y-cobertura.md).

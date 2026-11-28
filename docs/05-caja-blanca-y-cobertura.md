@@ -106,7 +106,8 @@ Una cobertura de líneas del 100 % **no** significa que se probaron todos los ca
 | Medición | Pruebas | Líneas | Ramas | Caminos |
 |---|---|---|---|---|
 | Con 100 % de líneas | 114 | 100 % (363/363) | 98,15 % (159/162) | 82,84 % (111/134) |
-| + CP-S10 | **115** | **100 % (363/363)** | **98,77 % (160/162)** | **83,58 % (112/134)** |
+| + CP-S10 | 115 | 100 % (363/363) | 98,77 % (160/162) | 83,58 % (112/134) |
+| + mejoras de UX (CA-06.14 a CA-06.17) | **130** | **100 % (417/417)** | **98,95 % (188/190)** | **82,89 % (126/152)** |
 
 La rama nueva que se encontró: `ResetPasswordController::create()` tiene `$email !== '' ? Password::getUser(...) : null` en **una sola línea**. Esa línea ya estaba "cubierta", pero el lado `null` (enlace sin `?email=`) nunca se había probado. Se agregó **CP-S10**.
 
@@ -117,7 +118,8 @@ La rama nueva que se encontró: `ResetPasswordController::create()` tiene `$emai
 | Inicio del Sprint 3 | 73 | 99,0 % | 2 líneas sin cubrir (HSTS y sesiones en BD) |
 | CRUD + calendario + pruebas | 111 | 98,3 % | `TareaController::create()` nunca se ejecutaba |
 | + CP-71, CP-S8, CP-S9 | 114 | 100 % | Ramas: 3 sin cubrir |
-| + CP-S10 | **115** | **100 %** | Ramas: 98,77 %; lo que falta no se puede alcanzar (ver abajo) |
+| + CP-S10 | 115 | 100 % | Ramas: 98,77 %; lo que falta no se puede alcanzar (ver abajo) |
+| + completar con un clic, filtros, vencidas y panel (CP-72 a CP-84, UT-21, UT-22) | **130** | **100 %** | Ramas: 98,95 %. Las ramas nuevas (dueño / no dueño al completar, filtro válido / inválido, búsqueda vacía / con texto, vencida / no vencida, panel con / sin tareas) quedan cubiertas |
 
 Clases nuevas del Sprint 3 al final: `TareaController`, `CalendarioController`, `TareaRequest`, `FechaFinNoAnteriorAlInicio`, `TareaPolicy`, `CalendarioMensual` y `Tarea` con **100 % de líneas y de ramas**.
 
